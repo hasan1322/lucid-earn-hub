@@ -9,6 +9,7 @@ import { GamesScreen } from "@/components/braincash/GamesScreen";
 import { AdsScreen } from "@/components/braincash/AdsScreen";
 import { TasksScreen } from "@/components/braincash/TasksScreen";
 import { WalletScreen } from "@/components/braincash/WalletScreen";
+import { useTelegramAuth } from "@/hooks/use-telegram-auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,13 +32,24 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
+  ssr: false,
   component: BrainCash,
 });
 
 function BrainCash() {
+  const { status, error } = useTelegramAuth();
+
+  if (status === "loading") return <LoadingScreen />;
+  if (status === "outside_telegram") return <OutsideTelegramScreen />;
+  if (status === "error") return <ErrorScreen message={error ?? "Auth failed"} />;
+
+  return <AppShell />;
+}
+
+function AppShell() {
   const [tab, setTab] = useState<TabKey>("home");
   const [points, setPoints] = useState(2480);
-  const balance = points / 10000; // 100 pts = $0.01
+  const balance = points / 10000;
 
   const earn = (p: number) => setPoints((x) => x + p);
 
@@ -56,6 +68,49 @@ function BrainCash() {
       </div>
       <BottomNav active={tab} onChange={setTab} />
       <Toaster position="top-center" />
+    </div>
+  );
+}
+
+function LoadingScreen() {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground gap-6">
+      <div className="text-6xl animate-bounce">🧠</div>
+      <div className="text-xl font-bold tracking-wide">Brain Cash</div>
+      <div className="flex gap-2">
+        <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+        <span className="w-2 h-2 rounded-full bg-primary animate-pulse [animation-delay:120ms]" />
+        <span className="w-2 h-2 rounded-full bg-primary animate-pulse [animation-delay:240ms]" />
+      </div>
+      <div className="text-sm text-muted-foreground">Connecting to Telegram…</div>
+    </div>
+  );
+}
+
+function OutsideTelegramScreen() {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground px-6 text-center gap-4">
+      <div className="text-6xl">📱</div>
+      <h1 className="text-2xl font-bold">Open inside Telegram</h1>
+      <p className="text-sm text-muted-foreground max-w-xs">
+        Brain Cash is a Telegram Mini App. Open it from your Telegram bot to start earning USDT.
+      </p>
+    </div>
+  );
+}
+
+function ErrorScreen({ message }: { message: string }) {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground px-6 text-center gap-4">
+      <div className="text-6xl">⚠️</div>
+      <h1 className="text-xl font-bold">Sign-in failed</h1>
+      <p className="text-sm text-muted-foreground max-w-xs">{message}</p>
+      <button
+        onClick={() => window.location.reload()}
+        className="mt-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
+      >
+        Try again
+      </button>
     </div>
   );
 }

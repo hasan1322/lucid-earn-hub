@@ -10,8 +10,17 @@ const tasks = [
   { e: "💼", t: "Partner Task #2", r: 40, done: false },
 ];
 
-export function TasksScreen({ onEarn }: { onEarn: (pts: number) => void }) {
-  const refLink = "https://t.me/BrainCashBot?start=ref_8821";
+export function TasksScreen({
+  onEarn,
+  telegramId,
+}: {
+  onEarn: (pts: number) => void;
+  telegramId: number | null;
+}) {
+  const refLink = telegramId
+    ? `https://t.me/Brain_cashbot/braincash/play?start=ref${telegramId}`
+    : "https://t.me/Brain_cashbot";
+
 
   return (
     <div className="px-4 pb-4 space-y-4">

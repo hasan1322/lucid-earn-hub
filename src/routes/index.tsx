@@ -10,6 +10,8 @@ import { AdsScreen } from "@/components/braincash/AdsScreen";
 import { TasksScreen } from "@/components/braincash/TasksScreen";
 import { WalletScreen } from "@/components/braincash/WalletScreen";
 import { useTelegramAuth } from "@/hooks/use-telegram-auth";
+import { useProfile } from "@/hooks/use-profile";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,16 +39,17 @@ export const Route = createFileRoute("/")({
 });
 
 function BrainCash() {
-  const { status, error } = useTelegramAuth();
+  const { status, error, userId } = useTelegramAuth();
 
   if (status === "loading") return <LoadingScreen />;
   if (status === "outside_telegram") return <OutsideTelegramScreen />;
   if (status === "error") return <ErrorScreen message={error ?? "Auth failed"} />;
 
-  return <AppShell />;
+  return <AppShell userId={userId} />;
 }
 
-function AppShell() {
+function AppShell({ userId }: { userId: string | null }) {
+  const { profile } = useProfile(userId);
   const [tab, setTab] = useState<TabKey>("home");
   const [points, setPoints] = useState(2480);
   const balance = points / 10000;
@@ -62,7 +65,7 @@ function AppShell() {
           {tab === "home" && <HomeScreen points={points} balance={balance} onNav={setTab} />}
           {tab === "games" && <GamesScreen />}
           {tab === "ads" && <AdsScreen onEarn={earn} />}
-          {tab === "tasks" && <TasksScreen onEarn={earn} />}
+          {tab === "tasks" && <TasksScreen onEarn={earn} telegramId={profile?.telegram_id ?? null} />}
           {tab === "wallet" && <WalletScreen points={points} balance={balance} />}
         </main>
       </div>
@@ -71,6 +74,7 @@ function AppShell() {
     </div>
   );
 }
+
 
 function LoadingScreen() {
   return (

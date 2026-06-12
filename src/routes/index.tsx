@@ -58,6 +58,11 @@ function AppShell({ userId }: { userId: string | null }) {
 
   const earn = (p: number) => setPoints((x) => x + p);
 
+  if (profile?.is_admin) {
+    return <AdminPanel />;
+  }
+
+
   return (
     <div className="relative min-h-screen pb-24 max-w-md mx-auto">
       <FloatingCoins />

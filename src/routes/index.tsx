@@ -53,15 +53,16 @@ function BrainCash() {
 function AppShell({ userId }: { userId: string | null }) {
   const { profile } = useProfile(userId);
   const [tab, setTab] = useState<TabKey>("home");
-  const [points, setPoints] = useState(2480);
+  const points = profile?.points ?? 0;
   const balance = points / 10000;
 
-  const earn = (p: number) => setPoints((x) => x + p);
+  const earn = (_p: number) => {
+    /* local UI bump replaced by real DB credit + profile refetch */
+  };
 
   if (profile?.is_admin) {
     return <AdminPanel />;
   }
-
 
   return (
     <div className="relative min-h-screen pb-24 max-w-md mx-auto">
@@ -71,11 +72,12 @@ function AppShell({ userId }: { userId: string | null }) {
         <main>
           {tab === "home" && <HomeScreen points={points} balance={balance} onNav={setTab} />}
           {tab === "games" && <GamesScreen />}
-          {tab === "ads" && <AdsScreen onEarn={earn} />}
+          {tab === "ads" && <AdsScreen userId={userId} />}
           {tab === "tasks" && <TasksScreen onEarn={earn} telegramId={profile?.telegram_id ?? null} />}
           {tab === "wallet" && <WalletScreen points={points} balance={balance} />}
         </main>
       </div>
+
       <BottomNav active={tab} onChange={setTab} />
       <Toaster position="top-center" />
     </div>

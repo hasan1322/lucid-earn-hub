@@ -1,28 +1,39 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Play, Tv, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { listAdBlocks } from "@/lib/ad-blocks.functions";
+import { claimAdReward } from "@/lib/ads-reward.functions";
 
-export function AdsScreen({ onEarn }: { onEarn: (pts: number) => void }) {
+export function AdsScreen({ userId }: { userId: string | null }) {
   const fetchList = useServerFn(listAdBlocks);
+  const claim = useServerFn(claimAdReward);
+  const qc = useQueryClient();
+
   const { data, isLoading } = useQuery({
     queryKey: ["ad_blocks_public"],
     queryFn: () => fetchList(),
   });
-  const [loading, setLoading] = useState<string | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: (blockId: string) =>
+      claim({ data: { ad_block_id: blockId, fingerprint: getFingerprint() } }),
+    onSuccess: (res) => {
+      toast.success(`+${res.reward} 💎 earned!`);
+      qc.invalidateQueries({ queryKey: ["profile", userId] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
+    onSettled: () => setPending(null),
+  });
 
   const blocks = (data ?? []).filter((b) => b.enabled);
 
-  const watch = (name: string, min: number, max: number) => {
-    setLoading(name);
-    setTimeout(() => {
-      const reward = min + Math.floor(Math.random() * Math.max(1, max - min + 1));
-      onEarn(reward);
-      toast.success(`+${reward} 💎 earned from ${name}!`);
-      setLoading(null);
-    }, 1800);
+  const watch = (block: { id: string; name: string }) => {
+    setPending(block.name);
+    // Simulate ad view duration
+    setTimeout(() => mutation.mutate(block.id), 1800);
   };
 
   return (
@@ -73,11 +84,11 @@ export function AdsScreen({ onEarn }: { onEarn: (pts: number) => void }) {
               </div>
             </div>
             <button
-              disabled={loading === nw.name}
-              onClick={() => watch(nw.name, nw.reward_min, nw.reward_max)}
+              disabled={pending === nw.name}
+              onClick={() => watch(nw)}
               className="btn-3d text-white rounded-xl px-4 py-2.5 font-display font-bold text-xs uppercase flex items-center gap-1 disabled:opacity-60"
             >
-              {loading === nw.name ? (
+              {pending === nw.name ? (
                 <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
@@ -90,4 +101,13 @@ export function AdsScreen({ onEarn }: { onEarn: (pts: number) => void }) {
       </div>
     </div>
   );
+}
+
+function getFingerprint(): string {
+  try {
+    const tg = (window as any)?.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+    return `${tg ?? "web"}-${navigator.userAgent.slice(0, 40)}`;
+  } catch {
+    return "unknown";
+  }
 }

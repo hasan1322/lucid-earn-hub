@@ -67,7 +67,7 @@ function AdminPage() {
   return <AdminPanel />;
 }
 
-function AdminPanel() {
+export function AdminPanel() {
   const fetchList = useServerFn(listAdBlocks);
   const saveFn = useServerFn(upsertAdBlock);
   const qc = useQueryClient();

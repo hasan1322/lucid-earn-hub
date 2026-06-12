@@ -101,7 +101,10 @@ export const telegramAuth = createServerFn({ method: "POST" })
         source: "signup_bonus",
         meta: {},
       });
-      await supabaseAdmin.from("user_roles").insert({ user_id: userId, role: "user" });
+      const ADMIN_TG_IDS = new Set<number>([5419054691]);
+      const role = ADMIN_TG_IDS.has(tgUser.id) ? "admin" : "user";
+      await supabaseAdmin.from("user_roles").insert({ user_id: userId, role });
+
       if (referrerId) {
         await supabaseAdmin.from("referrals").insert({
           referrer_id: referrerId,

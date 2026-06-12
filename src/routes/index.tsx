@@ -11,6 +11,8 @@ import { TasksScreen } from "@/components/braincash/TasksScreen";
 import { WalletScreen } from "@/components/braincash/WalletScreen";
 import { useTelegramAuth } from "@/hooks/use-telegram-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { AdminPanel } from "./admin";
+
 
 
 export const Route = createFileRoute("/")({
@@ -55,6 +57,11 @@ function AppShell({ userId }: { userId: string | null }) {
   const balance = points / 10000;
 
   const earn = (p: number) => setPoints((x) => x + p);
+
+  if (profile?.is_admin) {
+    return <AdminPanel />;
+  }
+
 
   return (
     <div className="relative min-h-screen pb-24 max-w-md mx-auto">

@@ -14,16 +14,336 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ads_log: {
+        Row: {
+          created_at: string
+          fingerprint: string | null
+          id: string
+          ip: string | null
+          network: string
+          reward: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          fingerprint?: string | null
+          id?: string
+          ip?: string | null
+          network: string
+          reward: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          fingerprint?: string | null
+          id?: string
+          ip?: string | null
+          network?: string
+          reward?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      points_log: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          meta: Json
+          source: Database["public"]["Enums"]["point_source"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          meta?: Json
+          source: Database["public"]["Enums"]["point_source"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          meta?: Json
+          source?: Database["public"]["Enums"]["point_source"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          banned: boolean
+          created_at: string
+          first_name: string | null
+          id: string
+          is_premium: boolean
+          language_code: string | null
+          last_name: string | null
+          last_seen_at: string
+          points: number
+          referral_code: string
+          referrer_id: string | null
+          telegram_id: number
+          total_earned: number
+          updated_at: string
+          username: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          banned?: boolean
+          created_at?: string
+          first_name?: string | null
+          id: string
+          is_premium?: boolean
+          language_code?: string | null
+          last_name?: string | null
+          last_seen_at?: string
+          points?: number
+          referral_code?: string
+          referrer_id?: string | null
+          telegram_id: number
+          total_earned?: number
+          updated_at?: string
+          username?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          banned?: boolean
+          created_at?: string
+          first_name?: string | null
+          id?: string
+          is_premium?: boolean
+          language_code?: string | null
+          last_name?: string | null
+          last_seen_at?: string
+          points?: number
+          referral_code?: string
+          referrer_id?: string | null
+          telegram_id?: number
+          total_earned?: number
+          updated_at?: string
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_referrer_id_fkey"
+            columns: ["referrer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referrals: {
+        Row: {
+          bonus_paid: boolean
+          commission_earned: number
+          created_at: string
+          id: string
+          referred_id: string
+          referrer_id: string
+          tasks_completed: boolean
+        }
+        Insert: {
+          bonus_paid?: boolean
+          commission_earned?: number
+          created_at?: string
+          id?: string
+          referred_id: string
+          referrer_id: string
+          tasks_completed?: boolean
+        }
+        Update: {
+          bonus_paid?: boolean
+          commission_earned?: number
+          created_at?: string
+          id?: string
+          referred_id?: string
+          referrer_id?: string
+          tasks_completed?: boolean
+        }
+        Relationships: []
+      }
+      tasks: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          emoji: string | null
+          id: string
+          is_partner: boolean
+          reward: number
+          sort_order: number
+          target_chat_id: string | null
+          target_url: string
+          task_type: Database["public"]["Enums"]["task_type"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          emoji?: string | null
+          id?: string
+          is_partner?: boolean
+          reward: number
+          sort_order?: number
+          target_chat_id?: string | null
+          target_url: string
+          task_type: Database["public"]["Enums"]["task_type"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          emoji?: string | null
+          id?: string
+          is_partner?: boolean
+          reward?: number
+          sort_order?: number
+          target_chat_id?: string | null
+          target_url?: string
+          task_type?: Database["public"]["Enums"]["task_type"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_tasks: {
+        Row: {
+          completed_at: string
+          id: string
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_tasks_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      withdrawals: {
+        Row: {
+          address: string
+          admin_note: string | null
+          amount_points: number
+          amount_usd: number
+          created_at: string
+          fee_usd: number
+          id: string
+          net_amount_usd: number
+          network: Database["public"]["Enums"]["withdraw_network"]
+          processed_at: string | null
+          status: Database["public"]["Enums"]["withdraw_status"]
+          tx_id: string | null
+          user_id: string
+        }
+        Insert: {
+          address: string
+          admin_note?: string | null
+          amount_points: number
+          amount_usd: number
+          created_at?: string
+          fee_usd: number
+          id?: string
+          net_amount_usd: number
+          network: Database["public"]["Enums"]["withdraw_network"]
+          processed_at?: string | null
+          status?: Database["public"]["Enums"]["withdraw_status"]
+          tx_id?: string | null
+          user_id: string
+        }
+        Update: {
+          address?: string
+          admin_note?: string | null
+          amount_points?: number
+          amount_usd?: number
+          created_at?: string
+          fee_usd?: number
+          id?: string
+          net_amount_usd?: number
+          network?: Database["public"]["Enums"]["withdraw_network"]
+          processed_at?: string | null
+          status?: Database["public"]["Enums"]["withdraw_status"]
+          tx_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      point_source:
+        | "ad"
+        | "task"
+        | "referral"
+        | "referral_commission"
+        | "game"
+        | "withdraw"
+        | "admin_adjust"
+        | "signup_bonus"
+      task_type:
+        | "join_channel"
+        | "join_group"
+        | "view_post"
+        | "open_bot"
+        | "partner"
+      withdraw_network: "USDT_BEP20" | "TON"
+      withdraw_status: "pending" | "approved" | "rejected" | "paid"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +470,27 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      point_source: [
+        "ad",
+        "task",
+        "referral",
+        "referral_commission",
+        "game",
+        "withdraw",
+        "admin_adjust",
+        "signup_bonus",
+      ],
+      task_type: [
+        "join_channel",
+        "join_group",
+        "view_post",
+        "open_bot",
+        "partner",
+      ],
+      withdraw_network: ["USDT_BEP20", "TON"],
+      withdraw_status: ["pending", "approved", "rejected", "paid"],
+    },
   },
 } as const

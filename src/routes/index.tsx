@@ -11,6 +11,8 @@ import { TasksScreen } from "@/components/braincash/TasksScreen";
 import { WalletScreen } from "@/components/braincash/WalletScreen";
 import { useTelegramAuth } from "@/hooks/use-telegram-auth";
 import { useProfile } from "@/hooks/use-profile";
+import { AdminPanel } from "./admin";
+
 
 
 export const Route = createFileRoute("/")({

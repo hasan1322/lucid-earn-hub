@@ -1,27 +1,26 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
 import { Play, Tv, Zap } from "lucide-react";
 import { toast } from "sonner";
-
-const networks = [
-  { n: "AdGamer", e: "🎮", reward: "4-8", c: "from-purple-500/40 to-indigo-600/30" },
-  { n: "Monetag", e: "📺", reward: "5-7", c: "from-rose-500/40 to-red-600/30" },
-  { n: "Gigapub", e: "⚡", reward: "4-6", c: "from-amber-500/40 to-orange-600/30" },
-  { n: "Rewarded Video", e: "🎬", reward: "6-8", c: "from-emerald-500/40 to-green-600/30" },
-  { n: "Interstitial", e: "🖼️", reward: "3-5", c: "from-sky-500/40 to-blue-600/30" },
-  { n: "Loading Ads", e: "⏳", reward: "2-4", c: "from-fuchsia-500/40 to-pink-600/30" },
-];
+import { listAdBlocks } from "@/lib/ad-blocks.functions";
 
 export function AdsScreen({ onEarn }: { onEarn: (pts: number) => void }) {
+  const fetchList = useServerFn(listAdBlocks);
+  const { data, isLoading } = useQuery({
+    queryKey: ["ad_blocks_public"],
+    queryFn: () => fetchList(),
+  });
   const [loading, setLoading] = useState<string | null>(null);
 
-  const watch = (name: string) => {
+  const blocks = (data ?? []).filter((b) => b.enabled);
+
+  const watch = (name: string, min: number, max: number) => {
     setLoading(name);
     setTimeout(() => {
-      const reward = 4 + Math.floor(Math.random() * 5);
+      const reward = min + Math.floor(Math.random() * Math.max(1, max - min + 1));
       onEarn(reward);
-      toast.success(`+${reward} 💎 earned from ${name}!`, {
-        style: { background: "rgba(20,10,40,0.95)", color: "#fff", border: "1px solid rgba(168,85,247,0.5)" },
-      });
+      toast.success(`+${reward} 💎 earned from ${name}!`);
       setLoading(null);
     }, 1800);
   };
@@ -50,28 +49,35 @@ export function AdsScreen({ onEarn }: { onEarn: (pts: number) => void }) {
         </button>
       </div>
 
+      {isLoading && (
+        <div className="text-center text-sm text-foreground/60 py-6">Loading ad blocks…</div>
+      )}
+      {!isLoading && blocks.length === 0 && (
+        <div className="glass rounded-2xl p-6 text-center text-sm text-foreground/60">
+          No ad blocks enabled yet. Admin can add them from the admin panel.
+        </div>
+      )}
+
       <div className="space-y-2.5">
-        {networks.map((nw) => (
-          <div key={nw.n} className="glass rounded-2xl p-3 flex items-center gap-3">
-            <div
-              className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${nw.c} flex items-center justify-center text-3xl shadow-inner`}
-            >
-              {nw.e}
+        {blocks.map((nw) => (
+          <div key={nw.id} className="glass rounded-2xl p-3 flex items-center gap-3">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500/40 to-indigo-600/30 flex items-center justify-center text-3xl shadow-inner">
+              {nw.emoji}
             </div>
             <div className="flex-1">
               <div className="font-display font-bold text-sm flex items-center gap-1.5">
-                {nw.n} <Tv size={12} className="text-foreground/40" />
+                {nw.name} <Tv size={12} className="text-foreground/40" />
               </div>
               <div className="text-[11px] text-foreground/60 flex items-center gap-1">
-                <Zap size={10} className="text-[--gold]" /> +{nw.reward} 💎 per view
+                <Zap size={10} className="text-[--gold]" /> +{nw.reward_min}-{nw.reward_max} 💎 per view
               </div>
             </div>
             <button
-              disabled={loading === nw.n}
-              onClick={() => watch(nw.n)}
+              disabled={loading === nw.name}
+              onClick={() => watch(nw.name, nw.reward_min, nw.reward_max)}
               className="btn-3d text-white rounded-xl px-4 py-2.5 font-display font-bold text-xs uppercase flex items-center gap-1 disabled:opacity-60"
             >
-              {loading === nw.n ? (
+              {loading === nw.name ? (
                 <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
               ) : (
                 <>

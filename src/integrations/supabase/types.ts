@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_blocks: {
+        Row: {
+          created_at: string
+          emoji: string
+          enabled: boolean
+          id: string
+          name: string
+          network: string | null
+          reward_max: number
+          reward_min: number
+          script_url: string | null
+          slot: number
+          updated_at: string
+          zone_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          emoji?: string
+          enabled?: boolean
+          id?: string
+          name: string
+          network?: string | null
+          reward_max?: number
+          reward_min?: number
+          script_url?: string | null
+          slot: number
+          updated_at?: string
+          zone_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          enabled?: boolean
+          id?: string
+          name?: string
+          network?: string | null
+          reward_max?: number
+          reward_min?: number
+          script_url?: string | null
+          slot?: number
+          updated_at?: string
+          zone_id?: string | null
+        }
+        Relationships: []
+      }
       ads_log: {
         Row: {
           created_at: string

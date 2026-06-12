@@ -26,13 +26,13 @@ export const claimAdReward = createServerFn({ method: "POST" })
     if (bErr) throw new Error(bErr.message);
     if (!block || !block.enabled) throw new Error("Ad block not available");
 
-    // Cooldown: last claim of this block by this user
+    // Cooldown per network for this user
     const cutoff = new Date(Date.now() - COOLDOWN_SECONDS * 1000).toISOString();
     const { count: recent } = await supabaseAdmin
       .from("ads_log")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
-      .eq("ad_block_id", block.id)
+      .eq("network", block.network ?? "")
       .gte("created_at", cutoff);
     if ((recent ?? 0) > 0) {
       throw new Error(`Cooldown active. Try again in ${COOLDOWN_SECONDS}s.`);
@@ -57,10 +57,9 @@ export const claimAdReward = createServerFn({ method: "POST" })
     // Log ad view
     const { error: logErr } = await supabaseAdmin.from("ads_log").insert({
       user_id: userId,
-      ad_block_id: block.id,
-      network: block.network,
+      network: block.network ?? "unknown",
       reward,
-      fingerprint: data.fingerprint ?? null,
+      fingerprint: data.fingerprint ?? "n/a",
     });
     if (logErr) throw new Error(logErr.message);
 
@@ -80,9 +79,10 @@ export const claimAdReward = createServerFn({ method: "POST" })
     await supabaseAdmin.from("points_log").insert({
       user_id: userId,
       amount: reward,
-      source: "ad_view",
+      source: "ad",
       meta: { ad_block_id: block.id, network: block.network },
     });
 
     return { reward, points: newPoints };
   });
+

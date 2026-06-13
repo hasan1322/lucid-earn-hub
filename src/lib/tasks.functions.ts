@@ -87,7 +87,6 @@ export const completeTask = createServerFn({ method: "POST" })
           source: "referral_commission",
           meta: { from_user: userId, source_type: "task" },
         });
-        await supabaseAdmin.rpc;
         await supabaseAdmin
           .from("referrals")
           .update({ commission_earned: commission, tasks_completed: true })

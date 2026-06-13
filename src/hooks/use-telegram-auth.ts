@@ -68,7 +68,6 @@ export function useTelegramAuth() {
         });
 
         const { error: vErr } = await supabase.auth.verifyOtp({
-          email: res.email,
           token_hash: res.token_hash,
           type: "magiclink",
         });

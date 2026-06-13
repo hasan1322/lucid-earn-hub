@@ -56,10 +56,6 @@ function AppShell({ userId }: { userId: string | null }) {
   const points = profile?.points ?? 0;
   const balance = points / 10000;
 
-  const earn = (_p: number) => {
-    /* local UI bump replaced by real DB credit + profile refetch */
-  };
-
   if (profile?.is_admin) {
     return <AdminPanel />;
   }
@@ -73,7 +69,7 @@ function AppShell({ userId }: { userId: string | null }) {
           {tab === "home" && <HomeScreen points={points} balance={balance} onNav={setTab} />}
           {tab === "games" && <GamesScreen />}
           {tab === "ads" && <AdsScreen userId={userId} />}
-          {tab === "tasks" && <TasksScreen onEarn={earn} telegramId={profile?.telegram_id ?? null} />}
+          {tab === "tasks" && <TasksScreen userId={userId} telegramId={profile?.telegram_id ?? null} />}
           {tab === "wallet" && <WalletScreen points={points} balance={balance} />}
         </main>
       </div>

@@ -105,7 +105,7 @@ const TaskInput = z.object({
   title: z.string().min(1).max(200),
   description: z.string().max(500).nullable().optional(),
   emoji: z.string().max(8).nullable().optional(),
-  task_type: z.enum(["channel", "group", "bot", "post", "link", "partner"]),
+  task_type: z.enum(["join_channel", "join_group", "open_bot", "view_post", "partner"]),
   target_url: z.string().min(1).max(500),
   reward: z.number().int().min(1).max(100000),
   is_partner: z.boolean().default(false),

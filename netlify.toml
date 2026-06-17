@@ -1,14 +1,7 @@
 [build]
   command = "bun run build"
-  publish = "dist"
+  publish = ".output/public"
 
 [build.environment]
   NODE_VERSION = "20"
   NITRO_PRESET = "netlify"
-
-# TanStack Start handles routing through the SSR server function.
-# SPA fallback for any path not matched by a static file:
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
